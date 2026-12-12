@@ -14,8 +14,13 @@ public static class HarnessJson
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false) }
     };
 
-    public static T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options)
-        ?? throw new InvalidDataException($"Empty JSON document: {path}");
+    public static T Read<T>(string path)
+    {
+        string json = File.ReadAllText(path);
+        if (!string.IsNullOrWhiteSpace(json) && JsonSerializer.Deserialize<T>(json, Options) is { } value)
+            return value;
+        throw new InvalidDataException($"Empty JSON document: {path}");
+    }
 }
 
 public enum ElementState : byte { Vacuum = 0, Gas = 1, Liquid = 2, Solid = 3, Unbreakable = 7 }

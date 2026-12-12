@@ -50,6 +50,25 @@ try
         new Scenario().Validate();
         return Task.CompletedTask;
     });
+    await Test("scenario JSON errors identify the failing file during discovery", async () =>
+    {
+        string directory = Directory.CreateDirectory(Path.Combine(scratch, "scenarios")).FullName;
+        File.WriteAllText(Path.Combine(directory, "01-valid.json"), "{}");
+        string file = Path.Combine(directory, "02-invalid.json");
+        foreach (var (json, detail) in new[]
+        {
+            ("", "Empty JSON document"),
+            (" \t\r\n", "Empty JSON document"),
+            ("{\n\"steps\": }", "LineNumber: 1"),
+            ("{\"width\":\"abc\"}", "$.width")
+        })
+        {
+            File.WriteAllText(file, json);
+            var result = await Cli("test", directory, "--filter", "never-match");
+            Check.That(result.ExitCode == 2 && result.StandardOutput.Length == 0 &&
+                result.StandardError.Contains(file) && result.StandardError.Contains(detail), result.StandardError);
+        }
+    });
     await Test("assertions detect changed physical outcomes", () =>
     {
         var initial = new Snapshot(1, 1, [0], [1], [300]);

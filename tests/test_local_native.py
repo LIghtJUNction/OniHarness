@@ -119,6 +119,18 @@ class NativeRunnerTests(unittest.TestCase):
         self.assertTrue(result["timedOut"])
         self.assertNotEqual(result["returncode"], 0)
 
+    def test_invalid_json_names_the_config_before_build(self):
+        config = self.root.resolve() / "oniharness.json"
+        for content, detail in [("", "Empty JSON document"), (" \t\r\n", "Empty JSON document"),
+                                ('{\n "suites": }', "line 2 column 12")]:
+            with self.subTest(content=content):
+                config.write_text(content, encoding="utf-8")
+                result = self.run_selected(filters=["fluid"])
+                self.assertEqual(result["status"], "failed")
+                self.assertIn(str(config), result["error"])
+                self.assertIn(detail, result["error"])
+                self.assertEqual(self.commands, [])
+
     def test_malformed_suite_is_rejected_before_build(self):
         (self.root / "oniharness.json").write_text('{"suites":{"broken":{"filters":"fluid"}}}')
         self.assertEqual(self.run_selected(suites=["broken"])["status"], "failed")
