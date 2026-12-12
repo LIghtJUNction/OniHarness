@@ -2,6 +2,8 @@
 
 import inspect
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,6 +48,22 @@ class RecordingHarness:
 
 
 class SuiteTests(unittest.TestCase):
+    def test_scenario_import_defers_mcp_and_preserves_public_exports(self):
+        # Test discovery may have already imported Game in this interpreter.
+        probe = """
+import sys
+import oniharness
+from oniharness import Cell, Scenario, Suite, expect, parametrize
+
+assert set(oniharness.__all__).issubset(dir(oniharness))
+assert "oniharness.mcp" not in sys.modules
+from oniharness import Game, McpClient, McpError
+assert Game is oniharness.mcp.Game
+assert McpClient is oniharness.mcp.McpClient
+assert McpError is oniharness.mcp.McpError
+"""
+        subprocess.run([sys.executable, "-c", probe], check=True, timeout=10)
+
     def test_decorators_are_lazy_preserve_function_and_expand_grid(self):
         backend = RecordingHarness()
         suite = Suite(backend)
