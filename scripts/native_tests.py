@@ -35,7 +35,15 @@ def invoke(command, cwd, timeout):
 
 def selection(manifest, suites, filters, changed_files, all_tests):
     config_path = manifest.parent / "oniharness.json"
-    config = json.loads(config_path.read_text()) if config_path.exists() else {}
+    config = {}
+    if config_path.exists():
+        text = config_path.read_text()
+        if not text.strip():
+            raise ValueError(f"Empty JSON document: {config_path}")
+        try:
+            config = json.loads(text)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"Invalid JSON in {config_path}: {error}") from error
     if not isinstance(config, dict) or not isinstance(config.get("suites", {}), dict):
         raise ValueError("oniharness.json must contain a suites object")
     definitions = config.get("suites", {})

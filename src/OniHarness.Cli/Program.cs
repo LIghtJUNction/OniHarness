@@ -77,7 +77,13 @@ internal static class Entry
                     : new[] { path }.AsEnumerable();
                 foreach (string file in files)
                 {
-                    var scenario = HarnessJson.Read<Scenario>(file);
+                    Scenario scenario;
+                    try { scenario = HarnessJson.Read<Scenario>(file); }
+                    catch (JsonException e)
+                    {
+                        Console.Error.WriteLine($"ERROR: Invalid scenario JSON in {file}: {e.Message}");
+                        return 2;
+                    }
                     scenario.Validate();
                     requests.Add(new("scenario", Path.GetFullPath(file), scenario.Name, options.GamePath));
                 }
