@@ -2,7 +2,7 @@
 
 Run **Oxygen Not Included mod tests** from Python and read paused game
 observations through a local OniMcp server. Developed with **Python 3.15 and uv**;
-the Python API supports Python 3.10+. This is an early 0.3.0 preview.
+the Python API and optional notebook tools require Python 3.12+. This is an early 0.4.0 preview. Python 3.10 and 3.11 are no longer supported because the secure notebook dependency versions require newer Python.
 
 ```sh
 uv pip install oniharness

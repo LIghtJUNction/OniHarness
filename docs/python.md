@@ -1,7 +1,7 @@
 # Python 库
 
 包名和导入名都是 `oniharness`。使用 **uv + Python 3.15** 开发，
-对外支持 Python 3.10 及以上。Python 包和 .NET CLI/Core 分别发布、分别编号。
+核心 API 及 Notebook 可选依赖统一支持 Python 3.12 及以上。0.4.0 起停止支持 Python 3.10/3.11，以使用已修复安全问题的 Notebook 依赖。Python 包和 .NET CLI/Core 分别发布、分别编号。
 
 ## 安装
 
@@ -212,7 +212,7 @@ print(colony_summary())
 ```sh
 uv sync --python 3.15 --locked
 uv run python -m unittest discover -s python/tests -v
-uv run mypy --python-version 3.10 python/src/oniharness
+uv run mypy --python-version 3.12 python/src/oniharness
 uv build --out-dir artifacts/python
 uv run twine check artifacts/python/*
 uv run python scripts/verify_python_distribution.py artifacts/python

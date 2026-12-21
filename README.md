@@ -273,7 +273,7 @@ Exit codes:
 
 ## Verification
 
-The full game-free verification requires .NET SDK 10 and Python 3.10+ with
+The full game-free verification requires .NET SDK 10 and Python 3.12+ with
 `venv` and `pip` (CI uses Python 3.14). It includes real TOON decoding assertions,
 so `scripts/requirements-runtime.txt` is required even without `--game-path`.
 Create an isolated environment from the repository root and use its interpreter

@@ -67,7 +67,7 @@ Core 包。具体安装、JSON 场景格式与 C# 用例写法见 [README](READM
 
 ## 验证
 
-完整框架验证需要 .NET SDK 10、Python 3.10+ 及其 `venv`、`pip`（CI 使用
+完整框架验证需要 .NET SDK 10、Python 3.12+ 及其 `venv`、`pip`（CI 使用
 Python 3.14）。不带 `--game-path` 时也会检查真实 TOON 解码，因此必须安装
 `scripts/requirements-runtime.txt`。在仓库根目录创建隔离环境，用同一个环境的
 Python 安装依赖和执行验证；无需激活环境。

@@ -10,13 +10,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.10', '3.15']
+        python: ['3.12', '3.15']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --python ${{ matrix.python }} python -m unittest discover -s python/tests -v
       - run: uv run --python ${{ matrix.python }} ruff check python/src python/tests examples/python
@@ -24,3 +24,28 @@ jobs:
       - run: uv build --out-dir artifacts/python
       - run: uv run --python ${{ matrix.python }} twine check artifacts/python/*
       - run: uv run --python ${{ matrix.python }} python scripts/verify_python_distribution.py artifacts/python
+  notebook:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.15']
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --locked --python ${{ matrix.python }} --extra notebook
+      - name: Exercise the secure notebook dependency set without launching ONI
+        run: |
+          uv run --locked --extra notebook --python ${{ matrix.python }} python - <<'PYCODE'
+          from importlib.metadata import version
+          from packaging.version import Version
+          from PIL import Image
+          import jupyterlab, soupsieve, tornado
+          assert Version(version("pillow")) >= Version("13.0.0")
+          assert Version(version("soupsieve")) >= Version("4.0.0")
+          assert Version(version("tornado")) >= Version("6.6.1")
+          assert Image.new("RGB", (2, 2)).size == (2, 2)
+          print("Verified notebook dependencies", *(version(p) for p in ("pillow", "soupsieve", "tornado", "jupyterlab")))
+          PYCODE

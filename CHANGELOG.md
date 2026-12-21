@@ -1,5 +1,13 @@
 # Changelog
 
+## Python 0.4.0 — 2026-12-21
+
+- **Breaking:** require Python 3.12 or newer for the Python package and notebook extra.
+- Resolve secure Notebook dependencies: Pillow 13+, SoupSieve 4+, Tornado 6.6.1+.
+- Validate Python 3.12 and 3.15 on Linux and Windows and add notebook import smoke checks.
+- Publish verified Python wheel and source distribution as GitHub preview assets; PyPI publication remains separately authenticated.
+- Identify empty and malformed scenario and suite JSON files.
+
 ## Python 0.2.0 — 2026-10-20
 
 - Add lazy `Suite` collection with `@suite.scenario`, composable `@parametrize`
