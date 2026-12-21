@@ -21,7 +21,6 @@ from types import TracebackType
 from typing import Any, ParamSpec, Self, TypeVar
 from uuid import uuid4
 
-
 from ._version import __version__
 from .notebook import MAX_FRAME_BYTES, GameFrame
 
