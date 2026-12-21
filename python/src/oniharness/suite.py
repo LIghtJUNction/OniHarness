@@ -9,7 +9,7 @@ import json
 import os
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, ParamSpec, TypeVar, overload
 
 from ._version import __version__
@@ -247,7 +247,7 @@ class Suite:
         requested, then raise TestFailure unless check=False.
         """
         prepared = self._prepare(filter)
-        started = datetime.now(timezone.utc).isoformat()
+        started = datetime.now(UTC).isoformat()
         backend = self._backend()
         reports = [
             backend.run_scenario(

@@ -13,15 +13,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import wraps
 from importlib import import_module
 from pathlib import Path
 from types import TracebackType
-from typing import Any, ParamSpec, TypeVar
+from typing import Any, ParamSpec, Self, TypeVar
 from uuid import uuid4
 
-from typing_extensions import Self
 
 from ._version import __version__
 from .notebook import MAX_FRAME_BYTES, GameFrame
@@ -475,7 +474,7 @@ class Game:
                 with expected.open("rb") as stream:
                     data = stream.read(MAX_FRAME_BYTES + 1)
                 frame = GameFrame(
-                    data, datetime.now(timezone.utc).isoformat(), result.get("cycle")
+                    data, datetime.now(UTC).isoformat(), result.get("cycle")
                 )
                 self.pause()
                 return frame
@@ -564,7 +563,7 @@ class Game:
         )
         return {
             "schema": 1,
-            "capturedAt": datetime.now(timezone.utc).isoformat(),
+            "capturedAt": datetime.now(UTC).isoformat(),
             "paused": True,
             "intent": intent,
             "time": status,
